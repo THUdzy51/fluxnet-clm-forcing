@@ -1,0 +1,30 @@
+{
+  "site_id": "US-UTV",
+  "input_csv": "../data/US-UTV_FULLSET_HH.csv",
+  "auxiliary_csvs": [
+    {
+      "path": "../data/US-UTV_ERA5_HH.csv",
+      "utc_offset_hours": -7,
+      "source": "Matching site auxiliary ERA5 product; retain actual product version and attribution"
+    }
+  ],
+  "output_dir": "../output/US-UTV",
+  "latitude": 40.1266,
+  "longitude": -109.9546,
+  "forcing_latitude": 40.05235602094239,
+  "forcing_longitude": 250.0,
+  "utc_offset_hours": -7,
+  "utc_offset_source": "Site BIF UTC_OFFSET; fixed local standard time, no DST",
+  "reference_height_m": 3.66,
+  "reference_height_source": "Historical site WS_F BIFVARINFO_HH; verify applicability to your data version",
+  "height_caveat": "Historical TA_F and VPD_F height was 2.21 m. The common 3.66 m CLM reference is not a measurement-height correction.",
+  "start_utc": "2023-01-01 00:00:00",
+  "stop_utc": "2025-01-01 00:00:00",
+  "observation_columns": ["TS_F_MDS_1", "SWC_F_MDS_1"],
+  "require_complete_year": true,
+  "auxiliary_short_gap_max_hours": 3,
+  "negative_vapor_tolerance_pa": 5,
+  "vapor_floor_pa": 0.01,
+  "terminal_guard": true,
+  "datm_input_directory": "/path/to/your/model/inputs/US-UTV"
+}

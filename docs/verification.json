@@ -1,0 +1,70 @@
+{
+  "status": "PASSED",
+  "verified_utc": "2026-11-02T08:59:05.322328+00:00",
+  "release_version": "0.1.0",
+  "local_package_installation": "PASSED; editable install with declared dependencies",
+  "local_synthetic_tests": {
+    "status": "PASSED",
+    "count": 12,
+    "environment": {
+      "os": "Windows",
+      "python": "3.13.9",
+      "pandas": "2.3.3",
+      "numpy": "2.3.5",
+      "netCDF4": "1.7.5.1.post1"
+    }
+  },
+  "synthetic_two_year_cli_demo": {
+    "status": "PASSED",
+    "source_years": [
+      2023,
+      2024
+    ],
+    "noleap_hours": 17520,
+    "reference_cycle": [
+      2023,
+      2024
+    ],
+    "export_integrity": "PASSED"
+  },
+  "historical_real_data_regression": {
+    "status": "PASSED",
+    "site_id": "US-UTV",
+    "source_interval_seconds": 1800,
+    "noleap_hours": 17527,
+    "start_utc": "2023-01-01 00:00:00",
+    "stop_utc": "2025-01-01 07:00:00",
+    "all_eight_fields_max_abs_difference_vs_original_csv": {
+      "TBOT": 0.0,
+      "PSRF": 0.0,
+      "QBOT": 5.000166947155549e-14,
+      "WIND": 0.0,
+      "FSDS": 0.0,
+      "FLDS": 0.0,
+      "PRECTmms": 5.000340419503146e-16,
+      "ZBOT": 0.0
+    },
+    "comparison_note": "Differences at CSV serialization precision; absolute acceptance tolerance 1e-7",
+    "reference_cycle": [
+      2023,
+      2024
+    ],
+    "linux_tests_passed": 12,
+    "new_clm_simulation_run": false,
+    "environment": {
+      "os": "Linux",
+      "python": "3.9.19",
+      "pandas": "2.2.2",
+      "numpy": "1.26.4",
+      "netCDF4": "1.6.2"
+    },
+    "source_sha256": {
+      "src/fluxnet_clm_forcing/__init__.py": "39a8b499536209716c531121292fb1ed515bb9caae3ec58484f437c70abbd844",
+      "src/fluxnet_clm_forcing/__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+      "src/fluxnet_clm_forcing/cli.py": "d069176d03232ac614e1a46f2ff6bbb1a978bcc65db8219fb28e3bfed384b0ce",
+      "src/fluxnet_clm_forcing/pipeline.py": "aec51a7e9953baa0b2c421288b4f4a0578026cd30de2b2c39704e88e5b7e5d35",
+      "tests/test_workflow.py": "7355e9fcdd9be7b50748764989bae29996557a833eeb42b40b72759618600a1d"
+    }
+  },
+  "scope": "Input-conversion verification; no new CLM physical simulation or convergence claim"
+}

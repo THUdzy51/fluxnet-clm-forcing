@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Please cite the software version and original meteorological datasets used in your study."
+title: "FLUXNET to CLM station forcing workflow"
+type: software
+version: 0.1.0
+date-released: 2026-11-02
+authors:
+  - family-names: Dong
+    given-names: Zhaoyu
+repository-code: "https://github.com/THUdzy51/fluxnet-clm-forcing"
+license: MIT
