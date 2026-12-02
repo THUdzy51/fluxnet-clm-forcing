@@ -42,6 +42,21 @@ python -m fluxnet_clm_forcing batch examples/campaign.example.json
 
 配置中的路径相对配置文件解析；输出目录必须为空或不存在，避免覆盖已经验证的输入。批处理按站点分别记录成功与失败，失败站点不会被悄悄删除。
 
+## 生成逐小时 CO₂ 强迫
+
+生成气象强迫后，用包含 `CO2_F_MDS` 和 `CO2_F_MDS_QC` 的原始 FLUXNET 半小时或小时 CSV 运行：
+
+```bash
+python -m fluxnet_clm_forcing prepare-co2 \
+  --met-root output/US-UTV \
+  --source data/US-UTV_FULLSET_HH.csv \
+  --output-dir output/Fluxnet_CO2
+```
+
+每站输出一个 `<站点ID>.nc`。脚本逐小时核对 CO₂ 与原气象强迫的 UTC 无闰日时间轴，优先保留有效站点数据。缺测分钟使用按月中点线性插值的 NOAA 全球月均 CO₂ 补齐。变量 `co2_source` 标记实测、FLUXNET 补齐、NOAA 背景和混合来源。用 `--noaa-csv` 读取已保存的 NOAA CSV，可复用同一版背景资料。 [NOAA 全球 CO₂ 数据](https://gml.noaa.gov/ccgg/trends/gl_data.html)
+
+批量处理时，`--met-root` 指向气象输出的站点父目录，`--source` 指向 FLUXNET Shuttle ZIP 所在目录。可用 `--site` 筛选站点，用 `--workers` 设置并行数。旧版 DATM 单独配置 CO₂ 数据流，按 `CO2 co2diag` 映射变量，并使用匹配的站点域文件。CO₂ 浓度单位为 `ppmv`。 [CTSM 历史 CO₂ 数据流示例](https://escomp.github.io/CTSM/release-clm5.0/users_guide/running-special-cases/Running-stand-alone-CLM-with-transient-historical-CO2-concentration.html)
+
 ## 数据与方法边界
 
 `observations_hourly_qc0.csv.gz` 仅使用观测 QC=0 的记录。半小时来源要求一小时内两个样本都有效，小时来源要求该小时样本有效；水分由百分数除以 100 转为 m³/m³。缺测观测不填补。只有一个有效半小时的小时，应在后续模型评价中使用相同半小时的模型平均，不能直接与全小时平均比较。

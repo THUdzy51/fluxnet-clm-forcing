@@ -24,6 +24,21 @@ python -m fluxnet_clm_forcing batch examples/campaign.example.json
 
 Paths in JSON are relative to the JSON file. Each output directory must be new or empty. The batch command records failures in `batch_status.csv` and returns a failing exit code when any station fails. [Slurm array example](examples/prepare_array.slurm) supports independent station preparation; this tool does not submit CLM simulations.
 
+## Prepare an hourly CO₂ stream
+
+After preparing the meteorology, run the following command with the original hourly or half-hourly FLUXNET CSV containing `CO2_F_MDS` and `CO2_F_MDS_QC`.
+
+```bash
+python -m fluxnet_clm_forcing prepare-co2 \
+  --met-root output/US-UTV \
+  --source data/US-UTV_FULLSET_HH.csv \
+  --output-dir output/Fluxnet_CO2
+```
+
+The output directory gets one `<site ID>.nc` per station. The command checks each UTC noleap hourly time axis against the meteorological NetCDF and fills uncovered minutes using the NOAA global monthly mean CO₂ series interpolated between month midpoints. `co2_source` identifies measured station data, FLUXNET gap-filled data, NOAA background, and hours that combine station and NOAA values. Use `--noaa-csv` to reuse a saved NOAA CSV and reproduce its input version. [NOAA Global Monitoring Laboratory](https://gml.noaa.gov/ccgg/trends/gl_data.html)
+
+For a batch, set `--met-root` to the parent of the prepared station directories and `--source` to the directory of FLUXNET Shuttle ZIPs. Use `--site` to select specific stations and `--workers` for concurrent processing. For legacy DATM, configure a separate CO₂ stream with the field mapping `CO2 co2diag` and the matching site domain. Concentrations are in `ppmv`. [CTSM historical CO₂ stream example](https://escomp.github.io/CTSM/release-clm5.0/users_guide/running-special-cases/Running-stand-alone-CLM-with-transient-historical-CO2-concentration.html)
+
 ## Data flow
 
 ```mermaid
