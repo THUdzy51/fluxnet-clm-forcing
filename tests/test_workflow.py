@@ -1,6 +1,8 @@
 """Analytical scientific invariants; no FLUXNET observations are distributed."""
 import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -75,6 +77,34 @@ class WorkflowTests(unittest.TestCase):
         with nc.Dataset(self.root/"output/forcing.2024.nc") as ds:
             self.assertTrue(np.all(np.diff(ds["time"][:]) == 1))
             self.assertEqual(len(ds["time"]), 49)  # 48 real hours plus one terminal guard
+
+    def test_prepare_co2_uses_station_and_background_on_forcing_time_axis(self):
+        data, cfg = self.fixture("2024-02-28 22:00", "2024-03-01 03:00", offset=9.5)
+        data["CO2_F_MDS"], data["CO2_F_MDS_QC"] = -9999, -9999
+        for row, ppm, flag in ((0, 400, 0), (1, 420, 0), (2, 460, 0), (24, 999, 0),
+                               (54, 430, 2), (55, 450, 0), (56, 424, 0), (57, 424, 0)):
+            data.loc[row, ["CO2_F_MDS", "CO2_F_MDS_QC"]] = (ppm, flag)
+        report = self.run_fixture(data, cfg)
+        self.assertEqual(report["noleap_hours"], 5)
+        background = self.root / "background.csv"
+        background.write_text("year,month,average\n2024,1,420\n2024,2,420\n2024,3,420\n2024,4,420\n",
+                              encoding="utf-8")
+        co2_dir = self.root / "co2"
+        command = [
+            sys.executable, "-m", "fluxnet_clm_forcing", "prepare-co2",
+            "--met-root", str(self.root / "output"), "--source", str(self.root / "raw.csv"),
+            "--output-dir", str(co2_dir), "--noaa-csv", str(background),
+        ]
+        result = subprocess.run(command, capture_output=True, text=True, check=True, timeout=60)
+        self.assertEqual(json.loads(result.stdout)["hours"],
+                         dict(station_measured=2, fluxnet_mds=1, noaa_background=1, station_and_noaa=1))
+        with nc.Dataset(co2_dir / "SYNTHETIC.nc") as co2, nc.Dataset(self.root / "output/forcing.2024.nc") as met:
+            self.assertEqual(co2["CO2"].units, "ppmv")
+            np.testing.assert_array_equal(co2["time"][:], met["time"][:])
+            np.testing.assert_array_equal(co2["CO2"][:, 0, 0], [410, 440, 420, 440, 424, 424])
+            np.testing.assert_array_equal(co2["co2_source"][:], [0, 3, 2, 1, 0, 0])
+            np.testing.assert_array_equal(co2["co2_station_qc"][:], [0, 0, -1, 2, 0, 0])
+        self.assertEqual(validate(self.root / "output")["status"], "PASSED")
 
     def test_bad_humidity_fails_instead_of_becoming_dry_air(self):
         d, cfg = self.fixture()
