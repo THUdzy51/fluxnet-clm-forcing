@@ -57,6 +57,8 @@ python -m fluxnet_clm_forcing prepare-co2 \
 
 批量处理时，`--met-root` 指向气象输出的站点父目录，`--source` 指向 FLUXNET Shuttle ZIP 所在目录。可用 `--site` 筛选站点，用 `--workers` 设置并行数。旧版 DATM 单独配置 CO₂ 数据流，按 `CO2 co2diag` 映射变量，并使用匹配的站点域文件。CO₂ 浓度单位为 `ppmv`。 [CTSM 历史 CO₂ 数据流示例](https://escomp.github.io/CTSM/release-clm5.0/users_guide/running-special-cases/Running-stand-alone-CLM-with-transient-historical-CO2-concentration.html)
 
+CLM 读取该数据流时，需设置 `CLM_CO2_TYPE=diagnostic`，并使用兼容的碳交换配置，例如 `CCSM_BGC=CO2A`。用站点 CO₂ 数据流替换算例自动生成的 CO₂ 流，保留其他所需数据流，并使插值和映射数组与流顺序一致。输出采用小时区间起点标签、`offset=0` 和 `nearest` 取样。运行前检查生成的 namelist，并通过短试验核对模型实际读取的时变浓度。
+
 ## 数据与方法边界
 
 `observations_hourly_qc0.csv.gz` 仅使用观测 QC=0 的记录。半小时来源要求一小时内两个样本都有效，小时来源要求该小时样本有效；水分由百分数除以 100 转为 m³/m³。缺测观测不填补。只有一个有效半小时的小时，应在后续模型评价中使用相同半小时的模型平均，不能直接与全小时平均比较。
@@ -68,3 +70,8 @@ python -m fluxnet_clm_forcing prepare-co2 \
 完整变量映射见 [英文首页](README.md#driver-mapping)，公式和参数见 [处理方法](docs/workflow.md)，模型接入见 [CLM 接入说明](docs/clm-integration.md)，历史脚本证据见 [来源记录](docs/provenance.md)。
 
 该流程处理的是外部气象驱动与可复算的观测配对基础，不提供新的冻融物理方案，也不输出 SAFT 参数率定结果。
+
+## 贡献者
+
+- [Zhaoyu Dong（@THUdzy51）](https://github.com/THUdzy51) — 原始 FLUXNET 到 CLM 工作流及项目维护。
+- [@wangtong5346](https://github.com/wangtong5346) — 逐小时 CO₂ 强迫工作流、站点与 NOAA 缺测补齐、来源和 QC 追踪、命令行接入、使用说明及回归测试，见 [PR #1](https://github.com/THUdzy51/fluxnet-clm-forcing/pull/1)。

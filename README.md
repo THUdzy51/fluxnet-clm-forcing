@@ -39,6 +39,8 @@ The output directory gets one `<site ID>.nc` per station. The command checks eac
 
 For a batch, set `--met-root` to the parent of the prepared station directories and `--source` to the directory of FLUXNET Shuttle ZIPs. Use `--site` to select specific stations and `--workers` for concurrent processing. For legacy DATM, configure a separate CO₂ stream with the field mapping `CO2 co2diag` and the matching site domain. Concentrations are in `ppmv`. [CTSM historical CO₂ stream example](https://escomp.github.io/CTSM/release-clm5.0/users_guide/running-special-cases/Running-stand-alone-CLM-with-transient-historical-CO2-concentration.html)
 
+To consume this stream in CLM, set `CLM_CO2_TYPE=diagnostic` and use a compatible carbon-exchange configuration such as `CCSM_BGC=CO2A`. Replace the case's generated CO₂ stream with the site stream, keep the other required streams, and match the interpolation and mapping arrays to their order. The output records start-labelled hourly means with `offset=0` and `nearest` sampling. Preview the namelists and verify a short model run consumes the time-varying concentration.
+
 ## Data flow
 
 ```mermaid
@@ -115,3 +117,8 @@ For ERA5, provide `time_utc,temperature_2m,dew_point_2m` in °C. For `--kind wfd
 Code: MIT. The license does not relicense FLUXNET/AmeriFlux, WFDE5, ERA5, CESM or CTSM datasets/code. Obtain station-specific datasets and retain the applicable site DOI and data-use terms. This is an independent workflow repository, not an official NCAR/ESCOMP or FLUXNET product.
 
 Scientific sources: [Pastorello et al. (2020)](https://doi.org/10.1038/s41597-020-0534-3), [Cucchi et al. (2020)](https://doi.org/10.5194/essd-12-2097-2020), [ERA5 single levels](https://doi.org/10.24381/cds.adbb2d47), and [CTSM CLM5 documentation](https://escomp.github.io/CTSM/release-clm5.0/).
+
+## Contributors
+
+- [Zhaoyu Dong (@THUdzy51)](https://github.com/THUdzy51) — original FLUXNET-to-CLM workflow and project maintenance.
+- [@wangtong5346](https://github.com/wangtong5346) — hourly CO₂ forcing workflow, station/NOAA gap filling, source and QC tracking, CLI integration, documentation, and regression test in [PR #1](https://github.com/THUdzy51/fluxnet-clm-forcing/pull/1).
