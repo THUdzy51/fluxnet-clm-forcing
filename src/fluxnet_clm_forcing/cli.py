@@ -7,6 +7,7 @@ import sys
 import numpy as np
 import pandas as pd
 
+from . import CO2_forcing
 from .pipeline import prepare, rh_cache, subset_grid, validate, write_json
 
 
@@ -50,6 +51,8 @@ def main(argv=None):
     subs = parser.add_subparsers(dest="command", required=True)
     p = subs.add_parser("prepare", help="Prepare one station from a JSON config")
     p.add_argument("config")
+    p = subs.add_parser("prepare-co2", help="Prepare a separate hourly CO2 file for each station")
+    CO2_forcing.add_arguments(p)
     p = subs.add_parser("validate", help="Verify exported hashes and NetCDF structure")
     p.add_argument("output_dir")
     p = subs.add_parser("batch", help="Prepare configs listed in a campaign JSON")
@@ -70,6 +73,8 @@ def main(argv=None):
         if args.command == "prepare":
             report = prepare(args.config)
             result = {key: report[key] for key in ["status", "site_id", "noleap_hours", "reference_cycle", "model_run_verified"]}
+        elif args.command == "prepare-co2":
+            result = CO2_forcing.run(args)
         elif args.command == "validate":
             result = validate(args.output_dir)
         elif args.command == "demo":
